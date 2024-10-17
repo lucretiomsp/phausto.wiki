@@ -21,7 +21,7 @@ To have Phusto working in your Pharo image, follow the next steps:
 > <img width="780" alt="image" src="https://github.com/user-attachments/assets/294be642-598d-4f45-a63d-d1461116b3cd">
 > A terminal should be opened if the file could be executed, you can close it and continue with the installation.
 
-3. Load the project in your image using Metacello.
+3. Load the project in your image using Metacello, copy and execute in a Playground.
 
    - If you want to use _just_ Phausto:
    ```st
