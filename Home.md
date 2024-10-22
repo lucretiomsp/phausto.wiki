@@ -16,7 +16,7 @@ To have Phusto working in your Pharo image, follow the next steps:
 <img width="700" alt="image" src="https://github.com/user-attachments/assets/849f1c6d-05f8-4013-af34-5b39c4094deb">
 
 > ### Warning for Mac 🍎!
-> If you are in MacOS, you need to open the three `.dylib` files and allow the execution in `Security & Privacy` settings.
+> If you are using an Intel Mac, you need to open the three `.dylib` files and allow the execution in `Security & Privacy` settings.
 >
 > <img width="780" alt="image" src="https://github.com/user-attachments/assets/294be642-598d-4f45-a63d-d1461116b3cd">
 > A terminal should be opened if the file could be executed, you can close it and continue with the installation.
