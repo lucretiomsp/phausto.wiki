@@ -42,3 +42,6 @@ To have Phusto working in your Pharo image, follow the next steps:
    ```
 
 4. Ready! You should be able to try the examples in the [README](https://github.com/lucretiomsp/phausto/blob/main/README.md).
+
+## Export DSP developed in Phausto to different architectures
+To be able to export your DSPs to a different architecture (C++, Cmajor, Bela, Julia, etcetera) you need to download the [architecture folder](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/architecture) and place the directory next to your Pharo image.
