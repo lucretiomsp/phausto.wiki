@@ -8,7 +8,11 @@ To have Phusto working in your Pharo image, follow the next steps:
 
 2. Download the Phausto library for your OS:
    - Mac 🍎 [intel here](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/librariesBundle_mac_intel.zip) and [arm here](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/phaustoLibrariesM1.dmg)
-   - Linux 🐧 [here](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/libdynamic-engine.so)
+   - Linux 🐧 [here](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/librariesBundle_Linux.zip)
+   -- If Portaudio is not installed on your distribution, open and terminal and execute:
+      ```c
+      sudo apt install libportaudio2
+      ```
    - Windows 🪟 [here](https://raw.githubusercontent.com/lucretiomsp/phausto/refs/heads/main/librariesBundle_windows_intel.zip)
 
    And copy the folder next to your `.image` file.
