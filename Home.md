@@ -27,15 +27,7 @@ To have Phusto working in your Pharo image, follow the next steps:
 
 3. Load the project in your image using Metacello, copy and execute in a Playground **_one_ of these** installation script.
 
-   - If you want to use _just_ Phausto:
-   ```st
-   Metacello new
-    baseline: 'Phausto';
-    repository: 'github://lucretiomsp/phausto:main';
-    load
-   ```
-
-   - If you want to use the _User Interface_, you need to install the CoypuIDE (it has Phausto as dependency):
+   - Reccomended: if you want to use the _User Interface_, you need to install the CoypuIDE (it has Phausto as dependency):
    ```st
    Metacello new
 	baseline: 'CoypuIDE';
@@ -43,6 +35,14 @@ To have Phusto working in your Pharo image, follow the next steps:
 	onConflict: [ :ex | ex useIncoming ];
 	onUpgrade: [ :ex | ex useIncoming ];
 	load
+   ```
+
+   - For advanced user: if you want to use _just_ Phausto:
+   ```st
+   Metacello new
+    baseline: 'Phausto';
+    repository: 'github://lucretiomsp/phausto:main';
+    load
    ```
 
 4. Ready! You should be able to try the examples in the [README](https://github.com/lucretiomsp/phausto/blob/main/README.md).
