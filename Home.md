@@ -2,7 +2,7 @@ Welcome to the Phausto wiki!
 
 ## Installation
 
-To have Phusto working in your Pharo image, follow the next steps:
+To have Phausto working in your Pharo image, follow the next steps:
 
 1. Download a new Pharo image. _(At the moment of this writing, Phausto was tested in Pharo 11 and 12.)_
 
