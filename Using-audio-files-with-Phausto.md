@@ -4,6 +4,9 @@ For best results, we strongly recommend using .aiff or .wav files encoded as:
 
 44,100 Hz (44.1 kHz)
 
+<img width="990" height="600" alt="Screenshot 2026-01-29 at 09 27 21" src="https://github.com/user-attachments/assets/fd38ee08-5c0f-40ca-8110-70c2751225d4" />
+
+
 when working with the Phausto Sampler (e.g. TpSampler).
 
 ⚠️ Important notes
