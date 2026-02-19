@@ -4,7 +4,7 @@ Welcome to the Phausto wiki!
 
 To have Phausto working in your Pharo image, follow the next steps:
 
-1. Download a new Pharo image. _(At the moment of this writing, Phausto was tested in Pharo 11 and 12.)_
+1. Download a new Pharo image. _(At the moment of this writing, Phausto was tested in Pharo 11, 12 , 13)_
 
 2. Load the project in your image using Metacello, copy and execute in a Playground **_one_ of these** installation script.
 
