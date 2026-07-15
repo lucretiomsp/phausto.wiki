@@ -26,20 +26,31 @@ Build Faust DSP graphs as Smalltalk objects → JIT-compile them at runtime via 
 dsp := (SineOsc new * 0.3) asDsp. dsp init. dsp start. dsp stop. dsp destroy.
 
 "🌀 modulation: LFO into pulse width"
+```smalltalk
 (PulseOsc new duty: LFOTriPos new) stereo asDsp.
+```
 
 "🥁 instrument + trigger pulses"
+```smalltalk
 djembe := Djembe new trigger: (Pulsen new period: 0.35).
 dsp := djembe stereo asDsp. dsp init; start.
+```
 
 "⛓ effect chaining with =&gt;"
+```smalltalk
 dsp := (guitar =&gt; DelayMonoFB new =&gt; FreeverbMono new) stereo asDsp.
+```
 
 "📜 raw Faust"
+```smalltalk
 dsp := DSP create: 'import("stdfaust.lib"); process = os.osc(400);'.
+```
+
 
 "🔁 feedback delay core (recursive ~)"
+```smalltalk
 delayWithFB := (input + (delayBox * feedback)) asBox ~ delayBox.
+```
 </code></pre>
 <hr>
 <p><em>Sources: full source read of the Phausto package (600 Tonel files) · Cipriani, Palumbo, Jordan Montaño, Polito — IWST 2024 · Cipriani, Anatrini, Jordan Montaño — IFC-24, Turin · user correction on audio backends (July 2026).</em></p></body></html># 🎛️ Phausto — Field Notes
