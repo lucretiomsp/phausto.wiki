@@ -20,15 +20,6 @@ Build Faust DSP graphs as Smalltalk objects → JIT-compile them at runtime via 
 7 | DSP lifecycle | 14 | Hello-world snippets
 
 
-<blockquote>
-<p>📄 <strong>Paper-vs-code drift — trust the code:</strong></p>
-<ul>
-<li>IFC-24 says <em>"UnitGenerator is a subclass of PhBox"</em> — in this codebase <code>UnitGenerator</code> subclasses <strong>Object</strong> (+ ParamsSetter trait); only <code>asBox</code> links them. The PhBox class comment repeating the inheritance claim is equally stale.</li>
-<li>IFC-24's <code>LFOTriPos</code> listing contains <code>os.lf_squarewavepos</code> inside the <em>triangle</em> class. 🙃</li>
-<li>IWST2024's <code>#lfoFreq init: 2</code> sugar and <code>Note</code>/<code>Gate</code> naming in <code>playNote:</code> don't match current code (see §7, §11).</li>
-</ul>
-<p>🔮 <strong>Future work from the papers</strong> (may or may not have landed): PortMIDI-based MIDI handler (FFI bindings in Pharo-Sound), polyphony, SVG block-diagram export, more export architectures.</p>
-</blockquote>
 <hr>
 <h2>14. 🚀 Canonical snippets</h2>
 <pre><code class="language-smalltalk">"🔔 tone"
