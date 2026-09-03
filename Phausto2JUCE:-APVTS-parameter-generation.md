@@ -22,23 +22,12 @@ conventions: the parameter layout, the value-push loop, the editor widgets.</p>
 language stubs from a <code>.proto</code>, or SWIG generating FFI shims from a header.
 Authoritative description in, framework-adapting boilerplate out. The
 common name for the family is <strong>binding generation</strong>.</p>
-<h3>Table-driven, not template-driven</h3>
-<p>Within that family there are two ways to build the generator, and the difference
-is the main design decision recorded in this document.</p>
-<p><strong>Template-driven</strong> generation emits target-language <em>statements</em>: one
-<code>layout.add(...)</code> line per parameter, one attachment block per widget. The
-generator holds the loop; the output is unrolled.</p>
-<p><strong>Table-driven</strong> generation emits target-language <em>data</em>, one descriptor row
-per parameter, and lets the target language do the looping. The generator emits
-a table; the consumers iterate it.</p>
-<p>Phausto originally did the former and now does the latter. §5 explains why in
-detail, but the short version is that template-driven generation with several
-consumers gives you several independently-emitted lists that must agree, and
-their agreement is a property you have to test for. A single table with several
-loops makes that agreement structural instead. There is no second list to drift
-from.</p>
-<p>The general principle, useful well beyond this file: <strong>don't generate what the
-target can loop over.</strong> Emit data, not statements.</p>
+<h3>Table-driven</h3>
+<p>Phausto emits <strong>data, not statements</strong>: one descriptor row per parameter, in a
+single C++ table. Everything downstream (the parameter layout, the value-push
+loop, the editor) iterates that table. Nothing is generated per parameter beyond
+its row.</p>
+<p>§5 covers why.</p>
 <hr>
 <h2>2. The goal</h2>
 <p><code>myDsp export2JuceAPVTSWithName: 'MyPlugin' type: 'Effect'</code> should produce a
@@ -61,19 +50,70 @@ CMakeLists.txt, .jucer | every export | Phausto
 
 <p>Every emitter has a <code>…From: aJsonString</code> variant. That seam exists so the tests
 run headless with no audio device, no initialized DSP and no FFI. The no-argument
-versions are one-line wrappers that pass <code>self getJSON</code>.</p>
-<p><code>apvtsParameterControlsFrom:</code> earns its complexity. It:</p>
-<ul>
-<li><strong>rejects</strong> <code>hbargraph</code>, <code>vbargraph</code> (outputs; writing to one via
-<code>setParamValue</code> is meaningless) and <code>soundfile</code> (not a control, and carrying
-no <code>shortname</code> or range, so it would fail on emission);</li>
-<li><strong>sorts by address</strong>, so two exports of the same DSP are byte-identical and
-diffs show real changes;</li>
-<li><strong>signals on duplicate shortnames.</strong> Faust derives <code>shortname</code> from the
-label, so <code>/fx/lfo/freq</code> and <code>/fx/osc/freq</code> can both flatten to <code>freq</code>. The
-APVTS keeps the first and every later lookup silently misses. Better to fail
-at generation than to ship a plugin with a dead knob.</li>
-</ul>
+versions are one-line wrappers that pass <code>self getJSON</code>:</p>
+<pre><code class="language-smalltalk">DSP &gt;&gt; apvtsControlsFrom: aJsonString
+
+	| controls |
+	controls := OrderedCollection new.
+	self apvtsCollectInto: controls from: ((STONJSON fromString: aJsonString) at: #ui).
+	^ controls
+
+DSP &gt;&gt; apvtsControls
+
+	^ self apvtsControlsFrom: self getJSON
+</code></pre>
+<p><code>apvtsParameterControlsFrom:</code> is where the three rules from §7 are enforced, and
+it is worth reading in full:</p>
+<pre><code class="language-smalltalk">DSP &gt;&gt; apvtsParameterControlsFrom: aJsonString
+	"Leaf controls that become RangedAudioParameters. Bargraphs are outputs and
+	 soundfiles are not controls, so both are rejected. Sorted by address so the
+	 emitted table is byte-stable across runs. Signals on duplicate shortnames:
+	 APVTS keeps only the first, and every later lookup would silently miss."
+
+	| kept names |
+	kept := (self apvtsControlsFrom: aJsonString) reject: [ :c |
+		        #( 'hbargraph' 'vbargraph' 'soundfile' ) includes:
+			        (c at: #type ifAbsent: [ '' ]) ].
+	kept := (kept asSortedCollection: [ :a :b | (a at: #address) &lt;= (b at: #address) ])
+		        asArray.
+	names := (kept collect: [ :c | c at: #shortname ]) asSet.
+	names size = kept size ifFalse: [
+		self error: 'Duplicate APVTS shortnames in ' , self name
+			, ': the descriptor table would contain unreachable ids' ].
+	^ kept
+</code></pre>
+<p>Three things it enforces, each guarding a failure that is otherwise silent.
+Bargraphs are outputs, so writing to one via <code>setParamValue</code> is meaningless;
+soundfiles carry no <code>shortname</code> or range and would fail on emission. Sorting by
+address makes two exports of the same DSP byte-identical, so diffs show real
+changes. And Faust derives <code>shortname</code> from the label, so <code>/fx/lfo/freq</code> and
+<code>/fx/osc/freq</code> can both flatten to <code>freq</code>: the APVTS keeps the first and every
+later lookup misses. Better to fail at generation than to ship a plugin with a
+dead knob.</p>
+<p>Emission is one row at a time. Note the <code>ifAbsent:</code> defaults, which are what
+keep buttons from blowing up (§7, gotcha 1):</p>
+<pre><code class="language-smalltalk">DSP &gt;&gt; apvtsDescriptorRowFor: aControl
+	"One Descriptor row. Field order must match the struct in asPhaustoParamsHeader."
+
+	| toggle |
+	toggle := #( 'button' 'checkbox' ) includes: (aControl at: #type).
+	^ String streamContents: [ :s |
+		s nextPutAll: '        { "'; nextPutAll: (aControl at: #shortname);
+		  nextPutAll: '", "'; nextPutAll: (aControl at: #address);
+		  nextPutAll: '", "'; nextPutAll: (aControl at: #label);
+		  nextPutAll: '", ';
+		  nextPutAll: (self cppFloatAt: #min in: aControl default: 0); nextPutAll: ', ';
+		  nextPutAll: (self cppFloatAt: #max in: aControl default: 1); nextPutAll: ', ';
+		  nextPutAll: (self cppFloatAt: #init in: aControl default: 0); nextPutAll: ', ';
+		  nextPutAll: (self cppFloatAt: #step in: aControl default: 0.01); nextPutAll: ', ';
+		  nextPutAll: (toggle ifTrue: [ 'true' ] ifFalse: [ 'false' ]);
+		  nextPutAll: ' },' ]
+
+DSP &gt;&gt; cppFloatAt: aKey in: aControl default: aNumber
+	"Faust JSON omits min/max/init/step on buttons and checkboxes."
+
+	^ self cppFloat: (aControl at: aKey ifAbsent: [ aNumber ])
+</code></pre>
 <hr>
 <h2>7. Gotchas</h2>
 <ol>
