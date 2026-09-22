@@ -1,6 +1,6 @@
 # Why Phausto
 
-Phausto is a Pharo Smalltalk framework that wraps the Faust DSP compiler via FFI. It lets you design, test and export audio plugins from a single live environment.
+Phausto is a DSL and a library that package that embeds the Faust DSP compiler into the Pharo IDE. It lets you design, test and export audio plugins from a single live environment.
 
 ## From prototype to plugin in one place
 
