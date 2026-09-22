@@ -45,3 +45,11 @@ Each piece can be tested, inspected and reused independently.
 ## Open and extensible
 
 Everything is open source. The object model is yours to extend: new unit generators, new export targets, new metadata builders. Phausto follows Pharo conventions, so contributions look like regular Smalltalk packages and integrate with the existing ecosystem (Iceberg, Metacello, CI).
+
+Visual plugin design with Bloc
+
+Phausto's plugin UIs are built with Bloc, Pharo's GPU-accelerated graphics framework. You design your plugin interface as live Bloc elements (sliders, knobs, buttons, panels), see them rendered in real time inside the Pharo image, and the same component tree exports to JUCE via JiBloc. No mockups, no separate UI toolkit to learn. The plugin looks the way it looked on screen while you were building it.
+
+CoypuIDE: a creative coding workbench
+
+Phausto integrates with CoypuIDE, a live-coding environment built on Bloc and Toplo. It provides a filterable class browser, fader and knob panels, scrollable control grids, and pattern sequencing via Coypu's Tidal-style mini-notation. You can live-code patterns, route them into Phausto DSP graphs, and hear the result instantly. The IDE itself is extensible, built from the same widget toolkit your plugins use.
